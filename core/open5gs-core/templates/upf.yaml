@@ -1,0 +1,132 @@
+{{- range .Values.upfs }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: open5gs-{{ .name }}-config
+  namespace: {{ $.Release.Namespace }}
+data:
+  upf.yaml: |
+    logger:
+      file:
+        path: /var/log/open5gs/upf.log
+    global:
+      max:
+        ue: 1024
+    upf:
+      pfcp:
+        server:
+          - address: __POD_IP__
+      gtpu:
+        server:
+          - address: __POD_IP__
+      session:
+        - subnet: {{ .subnet }}
+          gateway: {{ .gateway }}
+          dnn: {{ .dnn }}
+          dev: ogstun
+      metrics:
+        server:
+          - address: 0.0.0.0
+            port: 9090
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-{{ .name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: open5gs-{{ .name }}
+  ports:
+    - { name: pfcp,    port: 8805, protocol: UDP }
+    - { name: gtpu,    port: 2152, protocol: UDP }
+    - { name: metrics, port: 9090, protocol: TCP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-{{ .name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-{{ .name }}
+  template:
+    metadata:
+      labels:
+        app: open5gs-{{ .name }}
+        tier: upf
+      annotations:
+        checksum/config: {{ toYaml . | sha256sum }}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels: { tier: upf }
+                topologyKey: kubernetes.io/hostname
+      initContainers:
+        - name: net-setup
+          image: alpine:3.20
+          securityContext:
+            privileged: true
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add --no-cache iptables
+              sysctl -w net.ipv4.ip_forward=1
+              iptables -t nat -A POSTROUTING -s {{ .subnet }} ! -o ogstun -j MASQUERADE
+      containers:
+        - name: upf
+          image: {{ $.Values.image }}
+          imagePullPolicy: Always
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+          resources:
+{{ toYaml .resources | indent 12 }}
+          securityContext:
+            capabilities:
+              add: ["NET_ADMIN"]
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              sed "s/__POD_IP__/${POD_IP}/g" /etc/open5gs/upf.yaml > /tmp/upf.yaml
+              open5gs-upfd -c /tmp/upf.yaml &
+              UPF_PID=$!
+              trap 'kill -TERM "$UPF_PID" 2>/dev/null; wait "$UPF_PID"' TERM INT
+              i=0
+              until ip link show ogstun >/dev/null 2>&1; do
+                i=$((i+1))
+                if [ "$i" -ge 30 ]; then echo "ERROR: ogstun never appeared"; kill -TERM "$UPF_PID"; exit 1; fi
+                sleep 1
+              done
+              ip addr replace {{ .gateway }}/{{ (split "/" .subnet)._1 }} dev ogstun
+              ip link set dev ogstun up
+              if tc qdisc replace dev ogstun root handle 1: htb default 10 2>/dev/null \
+                 && tc class replace dev ogstun parent 1: classid 1:10 htb rate {{ .down.rate }} ceil {{ .down.rate }} burst {{ .down.burst }} \
+                 && tc qdisc replace dev ogstun parent 1:10 handle 10: fq_codel {{ .fq }}; then
+                echo "downlink: htb + fq_codel"
+              else
+                echo "WARN: htb/fq_codel unavailable, falling back to tbf"
+                tc qdisc replace dev ogstun root tbf rate {{ .down.rate }} burst {{ .down.burst }} latency 50ms
+              fi
+              tc qdisc replace dev ogstun handle ffff: ingress
+              tc filter replace dev ogstun parent ffff: protocol all prio 1 u32 match u32 0 0 police rate {{ .up.rate }} burst {{ .up.burst }} mtu 2kb drop flowid :1
+              echo "tc rules applied:"; tc qdisc show dev ogstun
+              wait "$UPF_PID"
+          volumeMounts:
+            - { name: config, mountPath: /etc/open5gs }
+            - { name: dev-net-tun, mountPath: /dev/net/tun }
+      volumes:
+        - name: config
+          configMap: { name: open5gs-{{ .name }}-config }
+        - name: dev-net-tun
+          hostPath: { path: /dev/net/tun, type: CharDevice }
+---
+{{- end }}

@@ -1,0 +1,49 @@
+# DU: RLC + MAC + PHY (RF simulator).  F1 -> CU-CP / CU-UP | rfsim server for the UE
+apiVersion: v1
+kind: Service
+metadata: { name: oai-du, namespace: open5gs }
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app: oai-du }
+  ports:
+    - { name: rfsim, port: 4043, protocol: TCP }
+    - { name: f1u,   port: 2153, protocol: UDP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-du, namespace: open5gs }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: oai-du } }
+  template:
+    metadata: { labels: { app: oai-du } }
+    spec:
+      containers:
+        - name: du
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-gnb:v1
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - { name: DU_NAME, value: "gNB-DU-1" }
+            - { name: DU_ID,   value: "0x0C01" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              CUCP_IP=$(resolve oai-cucp.open5gs.svc.cluster.local)
+              echo "POD=$POD_IP CUCP=$CUCP_IP NAME=$DU_NAME ID=$DU_ID"
+              sed -e "s/__POD_IP__/$POD_IP/g" -e "s/__CUCP_IP__/$CUCP_IP/g" \
+                  -e "s/__DU_NAME__/$DU_NAME/g" -e "s/__DU_ID__/$DU_ID/g" \
+                  /config/du.conf > /tmp/du.conf
+              BIN=$(command -v nr-softmodem || find /opt /usr/local -name nr-softmodem -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-softmodem binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN --rfsim -O /tmp/du.conf
+          resources:
+            requests: { cpu: 800m, memory: 2Gi }
+            limits:   { cpu: 1500m, memory: 6Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: config
+          configMap: { name: oai-du-conf }

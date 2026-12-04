@@ -1,0 +1,134 @@
+# UE for slice embb (rfsim: one UE per DU, so only one runs at a time).
+# Switch slice:  kubectl -n open5gs scale deploy/oai-ue-<old> --replicas=0 ; kubectl -n open5gs scale deploy/oai-ue-<new> --replicas=1
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-ue-embb, namespace: open5gs }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: oai-ue-embb } }
+  template:
+    metadata: { labels: { app: oai-ue-embb } }
+    spec:
+      containers:
+        - name: ue
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-nr-ue:v1
+          securityContext:
+            capabilities:
+              add: ["NET_ADMIN"]
+          env:
+            - { name: UE_CONF, value: "ue-embb.conf" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              DU_IP=$(resolve oai-du.open5gs.svc.cluster.local)
+              K="$(cat /run/ue-auth/k)"; OPC="$(cat /run/ue-auth/opc)"
+              echo "DU=$DU_IP CONF=$UE_CONF"
+              sed -e "s/__UE_K__/$K/" -e "s/__UE_OPC__/$OPC/" /config/$UE_CONF > /tmp/ue.conf
+              BIN=$(command -v nr-uesoftmodem || find /opt /usr/local -name nr-uesoftmodem -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-uesoftmodem binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN -r 106 --numerology 1 --band 78 -C 3619200000 --ssb 516 --rfsim -O /tmp/ue.conf --rfsimulator.serveraddr $DU_IP
+          resources:
+            requests: { cpu: 500m, memory: 512Mi }
+            limits:   { cpu: 1000m, memory: 2Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: dev-net-tun, mountPath: /dev/net/tun }
+            - { name: ue-auth, mountPath: /run/ue-auth, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: oai-ue-conf }
+        - name: dev-net-tun
+          hostPath: { path: /dev/net/tun, type: CharDevice }
+        - name: ue-auth
+          secret: { secretName: ue-auth }
+---
+# UE for slice urllc (rfsim: one UE per DU, so only one runs at a time).
+# Switch slice:  kubectl -n open5gs scale deploy/oai-ue-<old> --replicas=0 ; kubectl -n open5gs scale deploy/oai-ue-<new> --replicas=1
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-ue-urllc, namespace: open5gs }
+spec:
+  replicas: 0
+  selector: { matchLabels: { app: oai-ue-urllc } }
+  template:
+    metadata: { labels: { app: oai-ue-urllc } }
+    spec:
+      containers:
+        - name: ue
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-nr-ue:v1
+          securityContext:
+            capabilities:
+              add: ["NET_ADMIN"]
+          env:
+            - { name: UE_CONF, value: "ue-urllc.conf" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              DU_IP=$(resolve oai-du.open5gs.svc.cluster.local)
+              K="$(cat /run/ue-auth/k)"; OPC="$(cat /run/ue-auth/opc)"
+              echo "DU=$DU_IP CONF=$UE_CONF"
+              sed -e "s/__UE_K__/$K/" -e "s/__UE_OPC__/$OPC/" /config/$UE_CONF > /tmp/ue.conf
+              BIN=$(command -v nr-uesoftmodem || find /opt /usr/local -name nr-uesoftmodem -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-uesoftmodem binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN -r 106 --numerology 1 --band 78 -C 3619200000 --ssb 516 --rfsim -O /tmp/ue.conf --rfsimulator.serveraddr $DU_IP
+          resources:
+            requests: { cpu: 500m, memory: 512Mi }
+            limits:   { cpu: 1000m, memory: 2Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: dev-net-tun, mountPath: /dev/net/tun }
+            - { name: ue-auth, mountPath: /run/ue-auth, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: oai-ue-conf }
+        - name: dev-net-tun
+          hostPath: { path: /dev/net/tun, type: CharDevice }
+        - name: ue-auth
+          secret: { secretName: ue-auth }
+---
+# UE for slice mmtc (rfsim: one UE per DU, so only one runs at a time).
+# Switch slice:  kubectl -n open5gs scale deploy/oai-ue-<old> --replicas=0 ; kubectl -n open5gs scale deploy/oai-ue-<new> --replicas=1
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-ue-mmtc, namespace: open5gs }
+spec:
+  replicas: 0
+  selector: { matchLabels: { app: oai-ue-mmtc } }
+  template:
+    metadata: { labels: { app: oai-ue-mmtc } }
+    spec:
+      containers:
+        - name: ue
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-nr-ue:v1
+          securityContext:
+            capabilities:
+              add: ["NET_ADMIN"]
+          env:
+            - { name: UE_CONF, value: "ue-mmtc.conf" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              DU_IP=$(resolve oai-du.open5gs.svc.cluster.local)
+              K="$(cat /run/ue-auth/k)"; OPC="$(cat /run/ue-auth/opc)"
+              echo "DU=$DU_IP CONF=$UE_CONF"
+              sed -e "s/__UE_K__/$K/" -e "s/__UE_OPC__/$OPC/" /config/$UE_CONF > /tmp/ue.conf
+              BIN=$(command -v nr-uesoftmodem || find /opt /usr/local -name nr-uesoftmodem -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-uesoftmodem binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN -r 106 --numerology 1 --band 78 -C 3619200000 --ssb 516 --rfsim -O /tmp/ue.conf --rfsimulator.serveraddr $DU_IP
+          resources:
+            requests: { cpu: 500m, memory: 512Mi }
+            limits:   { cpu: 1000m, memory: 2Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: dev-net-tun, mountPath: /dev/net/tun }
+            - { name: ue-auth, mountPath: /run/ue-auth, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: oai-ue-conf }
+        - name: dev-net-tun
+          hostPath: { path: /dev/net/tun, type: CharDevice }
+        - name: ue-auth
+          secret: { secretName: ue-auth }

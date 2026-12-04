@@ -15,21 +15,6 @@ nfs:
       - name: ngap
         port: 38412
         protocol: SCTP
-  - name: smf
-    daemon: open5gs-smfd
-    port: 7777
-  - name: upf
-    daemon: open5gs-upfd
-    port: 7777
-    privileged: true
-    headless: true
-    extraPorts:
-      - name: pfcp
-        port: 8805
-        protocol: UDP
-      - name: gtpu
-        port: 2152
-        protocol: UDP
   - name: ausf
     daemon: open5gs-ausfd
     port: 7777
@@ -48,3 +33,49 @@ nfs:
   - name: nssf
     daemon: open5gs-nssfd
     port: 7777
+
+upfs:
+  - name: upf-embb
+    dnn: internet
+    subnet: 10.45.0.0/16
+    gateway: 10.45.0.1
+    down: { rate: 100mbit, burst: 64kb }
+    up:   { rate: 50mbit,  burst: 256k }
+    fq: "limit 1000"
+    resources: { requests: { cpu: 500m, memory: 256Mi } }
+  - name: upf-urllc
+    dnn: urllc
+    subnet: 10.46.0.0/24
+    gateway: 10.46.0.1
+    down: { rate: 20mbit, burst: 32kb }
+    up:   { rate: 20mbit, burst: 32k }
+    fq: "limit 100 target 1ms interval 10ms"
+    resources: { requests: { cpu: "1", memory: 256Mi }, limits: { cpu: "1", memory: 256Mi } }
+  - name: upf-mmtc
+    dnn: mmtc
+    subnet: 10.47.0.0/24
+    gateway: 10.47.0.1
+    down: { rate: 1mbit, burst: 8kb }
+    up:   { rate: 1mbit, burst: 32k }
+    fq: "limit 200"
+    resources: { requests: { cpu: 100m, memory: 128Mi } }
+
+smfs:
+  - name: smf-embb
+    sst: 1
+    dnn: internet
+    upf: upf-embb
+    subnet: 10.45.0.0/16
+    gateway: 10.45.0.1
+  - name: smf-urllc
+    sst: 2
+    dnn: urllc
+    upf: upf-urllc
+    subnet: 10.46.0.0/24
+    gateway: 10.46.0.1
+  - name: smf-mmtc
+    sst: 3
+    dnn: mmtc
+    upf: upf-mmtc
+    subnet: 10.47.0.0/24
+    gateway: 10.47.0.1

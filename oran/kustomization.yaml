@@ -1,0 +1,21 @@
+# Run from the oai-ran folder:  kubectl apply -k .
+namespace: open5gs
+resources:
+  - k8s/cucp.yaml
+  - k8s/cuup.yaml
+  - k8s/du.yaml
+  - k8s/ue.yaml
+generatorOptions:
+  disableNameSuffixHash: true     # keep fixed ConfigMap names
+configMapGenerator:
+  - name: oai-cucp-conf
+    files: [cucp.conf=configs/cucp.conf]
+  - name: oai-cuup-conf
+    files: [cuup.conf=configs/cuup.conf]
+  - name: oai-du-conf
+    files: [du.conf=configs/du.conf]
+  - name: oai-ue-conf
+    files:
+      - ue-embb.conf=configs/ue-embb.conf
+      - ue-urllc.conf=configs/ue-urllc.conf
+      - ue-mmtc.conf=configs/ue-mmtc.conf

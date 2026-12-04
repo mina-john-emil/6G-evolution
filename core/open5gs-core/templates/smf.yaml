@@ -1,0 +1,102 @@
+{{- range .Values.smfs }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: open5gs-{{ .name }}-config
+  namespace: {{ $.Release.Namespace }}
+data:
+  smf.yaml: |
+    logger:
+      file:
+        path: /var/log/open5gs/smf.log
+    global:
+      max:
+        ue: 1024
+    smf:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+            advertise: open5gs-{{ .name }}.{{ $.Release.Namespace }}.svc.cluster.local
+        client:
+          nrf:
+            - uri: http://open5gs-nrf.{{ $.Release.Namespace }}.svc.cluster.local:7777
+      info:
+        - s_nssai:
+            - sst: {{ .sst }}
+              dnn:
+                - {{ .dnn }}
+      pfcp:
+        server:
+          - address: __POD_IP__
+        client:
+          upf:
+            - address: open5gs-{{ .upf }}.{{ $.Release.Namespace }}.svc.cluster.local
+      gtpc:
+        server:
+          - address: __POD_IP__
+      gtpu:
+        server:
+          - address: __POD_IP__
+      metrics:
+        server:
+          - address: 0.0.0.0
+            port: 9090
+      session:
+        - subnet: {{ .subnet }}
+          gateway: {{ .gateway }}
+          dnn: {{ .dnn }}
+      dns:
+        - 8.8.8.8
+        - 8.8.4.4
+      mtu: 1400
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-{{ .name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  selector:
+    app: open5gs-{{ .name }}
+  ports:
+    - { name: sbi,     port: 7777, targetPort: 7777 }
+    - { name: metrics, port: 9090, targetPort: 9090 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-{{ .name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-{{ .name }}
+  template:
+    metadata:
+      labels:
+        app: open5gs-{{ .name }}
+        tier: smf
+      annotations:
+        checksum/config: {{ toYaml . | sha256sum }}
+    spec:
+      containers:
+        - name: smf
+          image: {{ $.Values.image }}
+          imagePullPolicy: Always
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              sed "s/__POD_IP__/${POD_IP}/g" /etc/open5gs/smf.yaml > /tmp/smf.yaml
+              exec open5gs-smfd -c /tmp/smf.yaml
+          volumeMounts:
+            - { name: config, mountPath: /etc/open5gs }
+      volumes:
+        - name: config
+          configMap: { name: open5gs-{{ .name }}-config }
+---
+{{- end }}

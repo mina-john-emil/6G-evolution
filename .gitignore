@@ -1,11 +1,12 @@
 *.bak
-*.tfstate
-*.tfstate.*
-.terraform/
 core/open5gs-core/hnet/
 .env
-lab.json
 hnet-backup*
-*.pem
 *.key
+lab.json
+*.pem
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
 *.tfvars

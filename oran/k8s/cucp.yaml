@@ -1,0 +1,45 @@
+# CU-CP: RRC + PDCP-C.  NGAP -> AMF | F1-C <- DU | E1AP <- CU-UP
+apiVersion: v1
+kind: Service
+metadata: { name: oai-cucp, namespace: open5gs }
+spec:
+  clusterIP: None                 # headless: DNS returns the pod IP directly (SCTP needs the real IP)
+  publishNotReadyAddresses: true  # peers can find it before it is "Ready"
+  selector: { app: oai-cucp }
+  ports:
+    - { name: f1c, port: 501,   protocol: SCTP }
+    - { name: e1,  port: 38462, protocol: SCTP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-cucp, namespace: open5gs }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: oai-cucp } }
+  template:
+    metadata: { labels: { app: oai-cucp } }
+    spec:
+      containers:
+        - name: cucp
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-gnb:v1
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              AMF_IP=$(resolve open5gs-amf.open5gs.svc.cluster.local)
+              echo "POD=$POD_IP AMF=$AMF_IP"
+              sed -e "s/__POD_IP__/$POD_IP/g" -e "s/__AMF_IP__/$AMF_IP/g" /config/cucp.conf > /tmp/cucp.conf
+              BIN=$(command -v nr-softmodem || find /opt /usr/local -name nr-softmodem -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-softmodem binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN -O /tmp/cucp.conf
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits:   { cpu: 500m, memory: 1Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: config
+          configMap: { name: oai-cucp-conf }

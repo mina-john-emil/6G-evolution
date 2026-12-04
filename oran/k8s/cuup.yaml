@@ -1,0 +1,152 @@
+# CU-UP for slice SST 1: SDAP + PDCP-U. E1AP -> CU-CP | N3 <-> UPF | F1-U <-> DU
+apiVersion: v1
+kind: Service
+metadata: { name: oai-cuup-embb, namespace: open5gs }
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app: oai-cuup-embb }
+  ports:
+    - { name: f1u, port: 2153, protocol: UDP }
+    - { name: n3,  port: 2152, protocol: UDP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-cuup-embb, namespace: open5gs }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: oai-cuup-embb } }
+  template:
+    metadata: { labels: { app: oai-cuup-embb } }
+    spec:
+      containers:
+        - name: cuup
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-nr-cuup:v1
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - { name: CUUP_NAME, value: "gNB-CU-UP-embb" }
+            - { name: CUUP_ID,   value: "0x0B01" }
+            - { name: SST,       value: "1" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              CUCP_IP=$(resolve oai-cucp.open5gs.svc.cluster.local)
+              echo "POD=$POD_IP CUCP=$CUCP_IP NAME=$CUUP_NAME ID=$CUUP_ID SST=$SST"
+              sed -e "s/__POD_IP__/$POD_IP/g" -e "s/__CUCP_IP__/$CUCP_IP/g" \
+                  -e "s/__CUUP_NAME__/$CUUP_NAME/g" -e "s/__CUUP_ID__/$CUUP_ID/g" -e "s/__SST__/$SST/g" \
+                  /config/cuup.conf > /tmp/cuup.conf
+              BIN=$(command -v nr-cuup || find /opt /usr/local -name nr-cuup -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-cuup binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN -O /tmp/cuup.conf
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits:   { cpu: 500m, memory: 1Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: config
+          configMap: { name: oai-cuup-conf }
+---
+# CU-UP for slice SST 2: SDAP + PDCP-U. E1AP -> CU-CP | N3 <-> UPF | F1-U <-> DU
+apiVersion: v1
+kind: Service
+metadata: { name: oai-cuup-urllc, namespace: open5gs }
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app: oai-cuup-urllc }
+  ports:
+    - { name: f1u, port: 2153, protocol: UDP }
+    - { name: n3,  port: 2152, protocol: UDP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-cuup-urllc, namespace: open5gs }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: oai-cuup-urllc } }
+  template:
+    metadata: { labels: { app: oai-cuup-urllc } }
+    spec:
+      containers:
+        - name: cuup
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-nr-cuup:v1
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - { name: CUUP_NAME, value: "gNB-CU-UP-urllc" }
+            - { name: CUUP_ID,   value: "0x0B02" }
+            - { name: SST,       value: "2" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              CUCP_IP=$(resolve oai-cucp.open5gs.svc.cluster.local)
+              echo "POD=$POD_IP CUCP=$CUCP_IP NAME=$CUUP_NAME ID=$CUUP_ID SST=$SST"
+              sed -e "s/__POD_IP__/$POD_IP/g" -e "s/__CUCP_IP__/$CUCP_IP/g" \
+                  -e "s/__CUUP_NAME__/$CUUP_NAME/g" -e "s/__CUUP_ID__/$CUUP_ID/g" -e "s/__SST__/$SST/g" \
+                  /config/cuup.conf > /tmp/cuup.conf
+              BIN=$(command -v nr-cuup || find /opt /usr/local -name nr-cuup -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-cuup binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN -O /tmp/cuup.conf
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits:   { cpu: 500m, memory: 1Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: config
+          configMap: { name: oai-cuup-conf }
+---
+# CU-UP for slice SST 3: SDAP + PDCP-U. E1AP -> CU-CP | N3 <-> UPF | F1-U <-> DU
+apiVersion: v1
+kind: Service
+metadata: { name: oai-cuup-mmtc, namespace: open5gs }
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app: oai-cuup-mmtc }
+  ports:
+    - { name: f1u, port: 2153, protocol: UDP }
+    - { name: n3,  port: 2152, protocol: UDP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-cuup-mmtc, namespace: open5gs }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: oai-cuup-mmtc } }
+  template:
+    metadata: { labels: { app: oai-cuup-mmtc } }
+    spec:
+      containers:
+        - name: cuup
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-nr-cuup:v1
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - { name: CUUP_NAME, value: "gNB-CU-UP-mmtc" }
+            - { name: CUUP_ID,   value: "0x0B03" }
+            - { name: SST,       value: "3" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              CUCP_IP=$(resolve oai-cucp.open5gs.svc.cluster.local)
+              echo "POD=$POD_IP CUCP=$CUCP_IP NAME=$CUUP_NAME ID=$CUUP_ID SST=$SST"
+              sed -e "s/__POD_IP__/$POD_IP/g" -e "s/__CUCP_IP__/$CUCP_IP/g" \
+                  -e "s/__CUUP_NAME__/$CUUP_NAME/g" -e "s/__CUUP_ID__/$CUUP_ID/g" -e "s/__SST__/$SST/g" \
+                  /config/cuup.conf > /tmp/cuup.conf
+              BIN=$(command -v nr-cuup || find /opt /usr/local -name nr-cuup -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-cuup binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN -O /tmp/cuup.conf
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits:   { cpu: 500m, memory: 1Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: config
+          configMap: { name: oai-cuup-conf }
