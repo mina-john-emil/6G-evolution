@@ -1,0 +1,4 @@
+mode=core packets=100 interval=0.2s target=MEC 10.0.1.214
+embb     100 packets transmitted, 100 received, 0% packet loss, time 20850ms rtt min/avg/max/mdev = 0.433/0.538/1.237/0.104 ms 
+urllc    100 packets transmitted, 100 received, 0% packet loss, time 20864ms rtt min/avg/max/mdev = 0.437/0.542/2.101/0.163 ms 
+mmtc     100 packets transmitted, 100 received, 0% packet loss, time 20828ms rtt min/avg/max/mdev = 0.438/0.576/3.748/0.343 ms 
