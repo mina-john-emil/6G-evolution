@@ -5,7 +5,8 @@
 #   ./scripts/measure-rtt.sh oai        # OAI RAN (simulated radio) -> UPF -> MEC
 # optional: packets (default 100) and interval in seconds (default 0.2)
 set -euo pipefail
-NS=open5gs; MODE=${1:-core}; N=${2:-100}; IV=${3:-0.2}
+NS=open5gs; MODE=${1:-core}; N=${2:-20}; IV=${3:-0.01}
+
 SLICES=(embb urllc mmtc)
 OAI_RAN=(oai-cucp oai-cuup-embb oai-cuup-urllc oai-cuup-mmtc oai-du)
 OAI_UE=(oai-ue-embb oai-ue-urllc oai-ue-mmtc)

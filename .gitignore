@@ -16,3 +16,7 @@ terraform.tfstate.backup
 *.bak
 oran.bak/
 .terraform/
+.lowdelay-bak/
+.bignode-bak/
+.lowdelay-bak/
+.bignode-bak/
