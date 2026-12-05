@@ -103,3 +103,12 @@ resource "helm_release" "ueransim" {
   timeout    = 600
   depends_on = [helm_release.subscribers]
 }
+
+resource "helm_release" "mec" {
+  name       = "mec"
+  chart      = "${path.module}/../charts/mec"
+  namespace  = kubernetes_namespace.open5gs.metadata[0].name
+  wait       = true
+  timeout    = 600
+  depends_on = [helm_release.core]
+}

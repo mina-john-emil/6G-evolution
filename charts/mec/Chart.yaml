@@ -1,0 +1,4 @@
+apiVersion: v2
+name: mec
+description: Edge app (iperf3 server) pinned to the datapath node next to the UPFs
+version: 0.1.0

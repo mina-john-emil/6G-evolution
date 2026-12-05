@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mec
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: mec }
+  template:
+    metadata:
+      labels: { app: mec }
+    spec:
+      nodeSelector:
+        sixg/datapath: "true"
+      tolerations:
+        - { key: sixg/datapath, operator: Equal, value: "true", effect: NoSchedule }
+      containers:
+        - name: iperf3
+          image: networkstatic/iperf3:latest
+          args: ["-s"]
+          ports:
+            - { containerPort: 5201 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mec
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector: { app: mec }
+  ports:
+    - { name: iperf3, port: 5201, protocol: TCP }
