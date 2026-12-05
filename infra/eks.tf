@@ -58,10 +58,30 @@ module "eks" {
     default = {
       capacity_type  = var.use_spot ? "SPOT" : "ON_DEMAND"
       instance_types = var.use_spot ? ["m7i-flex.large", "m7i.large", "m6i.large", "m5.large"] : ["m7i-flex.large"]
-      min_size       = 3
-      max_size       = 4
-      desired_size   = 3
+      min_size       = 2
+      max_size       = 2
+      desired_size   = 2
       subnet_ids     = [module.vpc.private_subnets[0]]
+    }
+
+    # node مخصصة للـ user plane (UPFs + UERANSIM): نفس الـ node = أقل delay
+    datapath = {
+      capacity_type  = var.use_spot ? "SPOT" : "ON_DEMAND"
+      instance_types = var.use_spot ? ["m7i-flex.large", "m7i.large", "m6i.large", "m5.large"] : ["m7i-flex.large"]
+      min_size       = 1
+      max_size       = 1
+      desired_size   = 1
+      subnet_ids     = [module.vpc.private_subnets[0]]
+      labels = {
+        "sixg/datapath" = "true"
+      }
+      taints = {
+        datapath = {
+          key    = "sixg/datapath"
+          value  = "true"
+          effect = "NO_SCHEDULE"
+        }
+      }
     }
   }
 
