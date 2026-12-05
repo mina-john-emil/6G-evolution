@@ -30,7 +30,7 @@ spec:
               exec $BIN -r 106 --numerology 1 --band 78 -C 3619200000 --ssb 516 --rfsim -O /tmp/ue.conf --rfsimulator.serveraddr $DU_IP
           resources:
             requests: { cpu: 500m, memory: 512Mi }
-            limits:   { cpu: 1000m, memory: 2Gi }
+            limits:   { memory: 2Gi }
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: dev-net-tun, mountPath: /dev/net/tun }
@@ -75,7 +75,7 @@ spec:
               exec $BIN -r 106 --numerology 1 --band 78 -C 3619200000 --ssb 516 --rfsim -O /tmp/ue.conf --rfsimulator.serveraddr $DU_IP
           resources:
             requests: { cpu: 500m, memory: 512Mi }
-            limits:   { cpu: 1000m, memory: 2Gi }
+            limits:   { memory: 2Gi }
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: dev-net-tun, mountPath: /dev/net/tun }
@@ -120,7 +120,7 @@ spec:
               exec $BIN -r 106 --numerology 1 --band 78 -C 3619200000 --ssb 516 --rfsim -O /tmp/ue.conf --rfsimulator.serveraddr $DU_IP
           resources:
             requests: { cpu: 500m, memory: 512Mi }
-            limits:   { cpu: 1000m, memory: 2Gi }
+            limits:   { memory: 2Gi }
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: dev-net-tun, mountPath: /dev/net/tun }

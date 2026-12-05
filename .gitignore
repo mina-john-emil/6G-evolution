@@ -10,3 +10,9 @@ lab.json
 *.tfstate.*
 *.tfstate.backup
 *.tfvars
+terraform.tfstate
+terraform.tfstate.backup
+*.tar.gz
+*.bak
+oran.bak/
+.terraform/
