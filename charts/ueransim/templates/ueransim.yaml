@@ -57,6 +57,10 @@ spec:
     metadata:
       labels: { app: ueransim }
     spec:
+      nodeSelector:
+        sixg/datapath: "true"
+      tolerations:
+        - { key: sixg/datapath, operator: Equal, value: "true", effect: NoSchedule }
       containers:
         - name: gnb
           image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/ueransim:v1

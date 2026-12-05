@@ -62,6 +62,10 @@ spec:
       annotations:
         checksum/config: {{ toYaml . | sha256sum }}
     spec:
+      nodeSelector:
+        sixg/datapath: "true"
+      tolerations:
+        - { key: sixg/datapath, operator: Equal, value: "true", effect: NoSchedule }
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
