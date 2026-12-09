@@ -83,6 +83,26 @@ module "eks" {
         }
       }
     }
+
+    # one node per DU (+ its UE): the rfsim busy-polls the CPU, so each DU gets a whole node
+    ran = {
+      capacity_type  = var.use_spot ? "SPOT" : "ON_DEMAND"
+      instance_types = var.use_spot ? ["m7i-flex.large", "m7i.large", "m6i.large", "m5.large"] : ["m7i-flex.large"]
+      min_size       = var.ran_node_count
+      max_size       = var.ran_node_count
+      desired_size   = var.ran_node_count
+      subnet_ids     = [module.vpc.private_subnets[0]]
+      labels = {
+        "sixg/ran" = "true"
+      }
+      taints = {
+        ran = {
+          key    = "sixg/ran"
+          value  = "true"
+          effect = "NO_SCHEDULE"
+        }
+      }
+    }
   }
 
   tags = local.tags

@@ -1,31 +1,41 @@
-# DU: RLC + MAC + PHY (RF simulator).  F1 -> CU-CP / CU-UP | rfsim server for the UE
+# DU for slice embb (own cell, own rfsim server). F1 -> CU-CP / CU-UP-embb
 apiVersion: v1
 kind: Service
-metadata: { name: oai-du, namespace: open5gs }
+metadata: { name: oai-du-embb, namespace: open5gs }
 spec:
   clusterIP: None
   publishNotReadyAddresses: true
-  selector: { app: oai-du }
+  selector: { app: oai-du-embb }
   ports:
     - { name: rfsim, port: 4043, protocol: TCP }
     - { name: f1u,   port: 2153, protocol: UDP }
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: oai-du, namespace: open5gs }
+metadata: { name: oai-du-embb, namespace: open5gs }
 spec:
   replicas: 1
-  selector: { matchLabels: { app: oai-du } }
+  selector: { matchLabels: { app: oai-du-embb } }
   template:
-    metadata: { labels: { app: oai-du } }
+    metadata: { labels: { app: oai-du-embb, tier: du } }
     spec:
+      nodeSelector:
+        sixg/ran: "true"                     # dedicated RAN nodes: one DU (+ its UE) per node
+      tolerations:
+        - { key: sixg/ran, operator: Equal, value: "true", effect: NoSchedule }
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: { tier: du }
+              topologyKey: kubernetes.io/hostname
       containers:
         - name: du
           image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-gnb:v1
           env:
             - name: POD_IP
               valueFrom: { fieldRef: { fieldPath: status.podIP } }
-            - { name: DU_NAME, value: "gNB-DU-1" }
+            - { name: DU_NAME, value: "gNB-DU-embb" }
             - { name: DU_ID,   value: "0x0C01" }
           command: ["/bin/sh", "-c"]
           args:
@@ -46,4 +56,130 @@ spec:
             - { name: config, mountPath: /config }
       volumes:
         - name: config
-          configMap: { name: oai-du-conf }
+          configMap:
+            name: oai-du-embb-conf
+            items: [ { key: du-embb.conf, path: du.conf } ]
+---
+# DU for slice urllc (own cell, own rfsim server). F1 -> CU-CP / CU-UP-urllc
+apiVersion: v1
+kind: Service
+metadata: { name: oai-du-urllc, namespace: open5gs }
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app: oai-du-urllc }
+  ports:
+    - { name: rfsim, port: 4043, protocol: TCP }
+    - { name: f1u,   port: 2153, protocol: UDP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-du-urllc, namespace: open5gs }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: oai-du-urllc } }
+  template:
+    metadata: { labels: { app: oai-du-urllc, tier: du } }
+    spec:
+      nodeSelector:
+        sixg/ran: "true"                     # dedicated RAN nodes: one DU (+ its UE) per node
+      tolerations:
+        - { key: sixg/ran, operator: Equal, value: "true", effect: NoSchedule }
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: { tier: du }
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: du
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-gnb:v1
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - { name: DU_NAME, value: "gNB-DU-urllc" }
+            - { name: DU_ID,   value: "0x0C02" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              CUCP_IP=$(resolve oai-cucp.open5gs.svc.cluster.local)
+              echo "POD=$POD_IP CUCP=$CUCP_IP NAME=$DU_NAME ID=$DU_ID"
+              sed -e "s/__POD_IP__/$POD_IP/g" -e "s/__CUCP_IP__/$CUCP_IP/g" \
+                  -e "s/__DU_NAME__/$DU_NAME/g" -e "s/__DU_ID__/$DU_ID/g" \
+                  /config/du.conf > /tmp/du.conf
+              BIN=$(command -v nr-softmodem || find /opt /usr/local -name nr-softmodem -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-softmodem binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN --rfsim -O /tmp/du.conf
+          resources:
+            requests: { cpu: 800m, memory: 2Gi }
+            limits:   { cpu: 1500m, memory: 6Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: config
+          configMap:
+            name: oai-du-urllc-conf
+            items: [ { key: du-urllc.conf, path: du.conf } ]
+---
+# DU for slice mmtc (own cell, own rfsim server). F1 -> CU-CP / CU-UP-mmtc
+apiVersion: v1
+kind: Service
+metadata: { name: oai-du-mmtc, namespace: open5gs }
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app: oai-du-mmtc }
+  ports:
+    - { name: rfsim, port: 4043, protocol: TCP }
+    - { name: f1u,   port: 2153, protocol: UDP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: oai-du-mmtc, namespace: open5gs }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: oai-du-mmtc } }
+  template:
+    metadata: { labels: { app: oai-du-mmtc, tier: du } }
+    spec:
+      nodeSelector:
+        sixg/ran: "true"                     # dedicated RAN nodes: one DU (+ its UE) per node
+      tolerations:
+        - { key: sixg/ran, operator: Equal, value: "true", effect: NoSchedule }
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: { tier: du }
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: du
+          image: 021686096644.dkr.ecr.us-east-1.amazonaws.com/oai-gnb:v1
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - { name: DU_NAME, value: "gNB-DU-mmtc" }
+            - { name: DU_ID,   value: "0x0C03" }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
+              CUCP_IP=$(resolve oai-cucp.open5gs.svc.cluster.local)
+              echo "POD=$POD_IP CUCP=$CUCP_IP NAME=$DU_NAME ID=$DU_ID"
+              sed -e "s/__POD_IP__/$POD_IP/g" -e "s/__CUCP_IP__/$CUCP_IP/g" \
+                  -e "s/__DU_NAME__/$DU_NAME/g" -e "s/__DU_ID__/$DU_ID/g" \
+                  /config/du.conf > /tmp/du.conf
+              BIN=$(command -v nr-softmodem || find /opt /usr/local -name nr-softmodem -type f 2>/dev/null | head -1)
+              [ -x "$BIN" ] || { echo "ERROR: nr-softmodem binary not found in image"; sleep 3600; exit 1; }
+              exec $BIN --rfsim -O /tmp/du.conf
+          resources:
+            requests: { cpu: 800m, memory: 2Gi }
+            limits:   { cpu: 1500m, memory: 6Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: config
+          configMap:
+            name: oai-du-mmtc-conf
+            items: [ { key: du-mmtc.conf, path: du.conf } ]

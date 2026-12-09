@@ -1,4 +1,4 @@
-# Run from the oai-ran folder:  kubectl apply -k .
+# Run from the repo root:  kubectl apply -k oran/
 namespace: open5gs
 resources:
   - k8s/cucp.yaml
@@ -12,8 +12,12 @@ configMapGenerator:
     files: [cucp.conf=configs/cucp.conf]
   - name: oai-cuup-conf
     files: [cuup.conf=configs/cuup.conf]
-  - name: oai-du-conf
-    files: [du.conf=configs/du.conf]
+  - name: oai-du-embb-conf
+    files: [du-embb.conf=configs/du-embb.conf]
+  - name: oai-du-urllc-conf
+    files: [du-urllc.conf=configs/du-urllc.conf]
+  - name: oai-du-mmtc-conf
+    files: [du-mmtc.conf=configs/du-mmtc.conf]
   - name: oai-ue-conf
     files:
       - ue-embb.conf=configs/ue-embb.conf

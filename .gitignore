@@ -20,3 +20,8 @@ oran.bak/
 .bignode-bak/
 .lowdelay-bak/
 .bignode-bak/
+.lowdelay-bak/
+.bignode-bak/
+.lowdelay-bak/
+.bignode-bak/
+terraform.tfstate.*

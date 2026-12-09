@@ -8,7 +8,7 @@ set -euo pipefail
 NS=open5gs; MODE=${1:-core}; N=${2:-20}; IV=${3:-0.01}
 
 SLICES=(embb urllc mmtc)
-OAI_RAN=(oai-cucp oai-cuup-embb oai-cuup-urllc oai-cuup-mmtc oai-du)
+OAI_RAN=(oai-cucp oai-cuup-embb oai-cuup-urllc oai-cuup-mmtc oai-du-embb oai-du-urllc oai-du-mmtc)
 OAI_UE=(oai-ue-embb oai-ue-urllc oai-ue-mmtc)
 k() { kubectl -n "$NS" "$@"; }
 wait_for() { local what=$1; shift

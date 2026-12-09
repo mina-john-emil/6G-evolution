@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NS=open5gs
-for d in oai-ue-embb oai-ue-urllc oai-ue-mmtc oai-du oai-cuup-embb oai-cuup-urllc oai-cuup-mmtc oai-cucp; do
+for d in oai-ue-embb oai-ue-urllc oai-ue-mmtc oai-du-embb oai-du-urllc oai-du-mmtc oai-cuup-embb oai-cuup-urllc oai-cuup-mmtc oai-cucp; do
   kubectl -n $NS scale deploy/$d --replicas=0 >/dev/null 2>&1 || true
 done
 sleep 10

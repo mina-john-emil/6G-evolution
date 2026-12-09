@@ -1,5 +1,4 @@
-# UE for slice embb (rfsim: one UE per DU, so only one runs at a time).
-# Switch slice:  kubectl -n open5gs scale deploy/oai-ue-<old> --replicas=0 ; kubectl -n open5gs scale deploy/oai-ue-<new> --replicas=1
+# UE for slice embb, attached to its own DU (oai-du-embb). All three can run at the same time.
 apiVersion: apps/v1
 kind: Deployment
 metadata: { name: oai-ue-embb, namespace: open5gs }
@@ -9,11 +8,13 @@ spec:
   template:
     metadata: { labels: { app: oai-ue-embb } }
     spec:
+      tolerations:
+        - { key: sixg/ran, operator: Equal, value: "true", effect: NoSchedule }
       affinity:
         podAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
-                matchLabels: { app: oai-du }
+                matchLabels: { app: oai-du-embb }
               topologyKey: kubernetes.io/hostname
       containers:
         - name: ue
@@ -27,7 +28,7 @@ spec:
           args:
             - |
               resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
-              DU_IP=$(resolve oai-du.open5gs.svc.cluster.local)
+              DU_IP=$(resolve oai-du-embb.open5gs.svc.cluster.local)
               K="$(cat /run/ue-auth/k)"; OPC="$(cat /run/ue-auth/opc)"
               echo "DU=$DU_IP CONF=$UE_CONF"
               sed -e "s/__UE_K__/$K/" -e "s/__UE_OPC__/$OPC/" /config/$UE_CONF > /tmp/ue.conf
@@ -49,22 +50,23 @@ spec:
         - name: ue-auth
           secret: { secretName: ue-auth }
 ---
-# UE for slice urllc (rfsim: one UE per DU, so only one runs at a time).
-# Switch slice:  kubectl -n open5gs scale deploy/oai-ue-<old> --replicas=0 ; kubectl -n open5gs scale deploy/oai-ue-<new> --replicas=1
+# UE for slice urllc, attached to its own DU (oai-du-urllc). All three can run at the same time.
 apiVersion: apps/v1
 kind: Deployment
 metadata: { name: oai-ue-urllc, namespace: open5gs }
 spec:
-  replicas: 0
+  replicas: 1
   selector: { matchLabels: { app: oai-ue-urllc } }
   template:
     metadata: { labels: { app: oai-ue-urllc } }
     spec:
+      tolerations:
+        - { key: sixg/ran, operator: Equal, value: "true", effect: NoSchedule }
       affinity:
         podAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
-                matchLabels: { app: oai-du }
+                matchLabels: { app: oai-du-urllc }
               topologyKey: kubernetes.io/hostname
       containers:
         - name: ue
@@ -78,7 +80,7 @@ spec:
           args:
             - |
               resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
-              DU_IP=$(resolve oai-du.open5gs.svc.cluster.local)
+              DU_IP=$(resolve oai-du-urllc.open5gs.svc.cluster.local)
               K="$(cat /run/ue-auth/k)"; OPC="$(cat /run/ue-auth/opc)"
               echo "DU=$DU_IP CONF=$UE_CONF"
               sed -e "s/__UE_K__/$K/" -e "s/__UE_OPC__/$OPC/" /config/$UE_CONF > /tmp/ue.conf
@@ -100,22 +102,23 @@ spec:
         - name: ue-auth
           secret: { secretName: ue-auth }
 ---
-# UE for slice mmtc (rfsim: one UE per DU, so only one runs at a time).
-# Switch slice:  kubectl -n open5gs scale deploy/oai-ue-<old> --replicas=0 ; kubectl -n open5gs scale deploy/oai-ue-<new> --replicas=1
+# UE for slice mmtc, attached to its own DU (oai-du-mmtc). All three can run at the same time.
 apiVersion: apps/v1
 kind: Deployment
 metadata: { name: oai-ue-mmtc, namespace: open5gs }
 spec:
-  replicas: 0
+  replicas: 1
   selector: { matchLabels: { app: oai-ue-mmtc } }
   template:
     metadata: { labels: { app: oai-ue-mmtc } }
     spec:
+      tolerations:
+        - { key: sixg/ran, operator: Equal, value: "true", effect: NoSchedule }
       affinity:
         podAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
-                matchLabels: { app: oai-du }
+                matchLabels: { app: oai-du-mmtc }
               topologyKey: kubernetes.io/hostname
       containers:
         - name: ue
@@ -129,7 +132,7 @@ spec:
           args:
             - |
               resolve() { until ip=$(getent hosts "$1" | awk '{print $1; exit}'); [ -n "$ip" ]; do sleep 2; done; echo "$ip"; }
-              DU_IP=$(resolve oai-du.open5gs.svc.cluster.local)
+              DU_IP=$(resolve oai-du-mmtc.open5gs.svc.cluster.local)
               K="$(cat /run/ue-auth/k)"; OPC="$(cat /run/ue-auth/opc)"
               echo "DU=$DU_IP CONF=$UE_CONF"
               sed -e "s/__UE_K__/$K/" -e "s/__UE_OPC__/$OPC/" /config/$UE_CONF > /tmp/ue.conf
