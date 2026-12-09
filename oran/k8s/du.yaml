@@ -15,6 +15,7 @@ kind: Deployment
 metadata: { name: oai-du-embb, namespace: open5gs }
 spec:
   replicas: 1
+  strategy: { type: Recreate }
   selector: { matchLabels: { app: oai-du-embb } }
   template:
     metadata: { labels: { app: oai-du-embb, tier: du } }
@@ -77,6 +78,7 @@ kind: Deployment
 metadata: { name: oai-du-urllc, namespace: open5gs }
 spec:
   replicas: 1
+  strategy: { type: Recreate }
   selector: { matchLabels: { app: oai-du-urllc } }
   template:
     metadata: { labels: { app: oai-du-urllc, tier: du } }
@@ -139,6 +141,7 @@ kind: Deployment
 metadata: { name: oai-du-mmtc, namespace: open5gs }
 spec:
   replicas: 1
+  strategy: { type: Recreate }
   selector: { matchLabels: { app: oai-du-mmtc } }
   template:
     metadata: { labels: { app: oai-du-mmtc, tier: du } }

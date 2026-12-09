@@ -1,0 +1,14 @@
+target MEC 10.0.1.134  rounds=3 pings=100 interval=0.2
+round 1 embb: rtt min/avg/max/mdev = 3.565/5.622/8.414/0.836 ms
+round 1 urllc: rtt min/avg/max/mdev = 3.322/5.299/14.817/1.287 ms
+round 1 mmtc: rtt min/avg/max/mdev = 4.594/6.290/11.820/1.059 ms
+round 2 embb: rtt min/avg/max/mdev = 3.535/5.390/9.633/0.914 ms
+round 2 urllc: rtt min/avg/max/mdev = 2.997/5.142/9.364/1.132 ms
+round 2 mmtc: rtt min/avg/max/mdev = 4.525/6.014/8.317/0.736 ms
+round 3 embb: rtt min/avg/max/mdev = 3.668/5.687/10.459/1.010 ms
+round 3 urllc: rtt min/avg/max/mdev = 3.331/5.178/8.358/0.984 ms
+round 3 mmtc: rtt min/avg/max/mdev = 4.212/6.061/9.193/0.927 ms
+--- mean of the per-round averages
+embb   5.57 ms  (rounds: 3, best 5.39, worst 5.69)
+mmtc   6.12 ms  (rounds: 3, best 6.01, worst 6.29)
+urllc  5.21 ms  (rounds: 3, best 5.14, worst 5.30)

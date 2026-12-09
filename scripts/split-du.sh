@@ -45,6 +45,7 @@ kind: Deployment
 metadata: { name: oai-du-$s, namespace: open5gs }
 spec:
   replicas: 1
+  strategy: { type: Recreate }
   selector: { matchLabels: { app: oai-du-$s } }
   template:
     metadata: { labels: { app: oai-du-$s, tier: du } }
