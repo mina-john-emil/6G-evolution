@@ -1,0 +1,4 @@
+mode=oai packets=100 interval=0.2s target=MEC 10.0.1.134
+embb     100 packets transmitted, 100 received, 0% packet loss, time 19877ms rtt min/avg/max/mdev = 4.168/5.828/8.280/0.857 ms 
+urllc    100 packets transmitted, 100 received, 0% packet loss, time 19875ms rtt min/avg/max/mdev = 3.080/5.008/11.862/1.319 ms 
+mmtc     100 packets transmitted, 100 received, 0% packet loss, time 19880ms rtt min/avg/max/mdev = 4.298/6.265/12.207/1.048 ms 

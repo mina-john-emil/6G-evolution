@@ -1,7 +1,0 @@
-target MEC 10.0.1.104  load: ping -s 1200 -i 0.005  (rtt min/avg/max/mdev)
-embb   IDLE: 50 packets transmitted, 50 received, 0% packet loss, time 4931ms rtt min/avg/max/mdev = 3.530/4.930/9.057/1.097 ms 
-       LOAD: 50 packets transmitted, 50 received, 0% packet loss, time 4932ms rtt min/avg/max/mdev = 3.486/6.638/12.462/2.320 ms 
-urllc  IDLE: 50 packets transmitted, 50 received, 0% packet loss, time 4938ms rtt min/avg/max/mdev = 3.505/5.348/15.187/1.838 ms 
-       LOAD: 50 packets transmitted, 50 received, 0% packet loss, time 4935ms rtt min/avg/max/mdev = 3.778/5.697/10.156/1.434 ms 
-mmtc   IDLE: 50 packets transmitted, 50 received, 0% packet loss, time 4932ms rtt min/avg/max/mdev = 3.579/5.571/8.724/1.046 ms 
-       LOAD: 50 packets transmitted, 50 received, 0% packet loss, time 4931ms rtt min/avg/max/mdev = 19.573/27.810/51.684/6.106 ms 

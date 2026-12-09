@@ -1,0 +1,1 @@
+UE=oai-ue-urllc-698d5d66f9-9fdvb DU=oai-du-urllc-7b499f8749-xtsd6(10.0.1.184) CU-UP=oai-cuup-urllc-79454d64c-gpxb5(10.0.1.45) UPF=open5gs-upf-urllc-b58cd94f5-69k2b(10.0.1.97) MEC=10.0.1.134

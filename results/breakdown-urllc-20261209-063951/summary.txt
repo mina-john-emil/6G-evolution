@@ -1,0 +1,11 @@
+30 pings fully matched
+segment                        median     mean      p95  (ms, round trip)
+UE<->DU  radio+PHY/MAC/RLC      3.940    3.903    5.056  min 2.619
+DU<->CU-UP F1-U transit         0.276    0.293    0.395  min 0.229
+CU-UP SDAP/PDCP proc.           0.108    0.115    0.159  min 0.093
+CU-UP<->UPF N3 + UPF            0.463    0.498    0.700  min 0.254
+UPF<->MEC                       0.043    0.043    0.046  min 0.036
+TOTAL (UE ping RTT)             4.792    4.852    6.153  min 3.356
+  radio uplink  (UE->DU)        1.947    1.994    2.722  min 1.171
+  radio downlink (DU->UE)       1.883    1.909    2.788  min 0.759
+check: sum of segments (median) = 4.829 ms

@@ -1,4 +1,0 @@
-embb IDLE: 100 packets transmitted, 100 received, 0% packet loss, time 9972ms rtt min/avg/max/mdev = 5.649/8.387/16.365/1.670 ms 
-mmtc IDLE: 100 packets transmitted, 100 received, 0% packet loss, time 9967ms rtt min/avg/max/mdev = 5.519/8.647/19.479/2.199 ms 
-mmtc LOADED (own flood): 100 packets transmitted, 100 received, 0% packet loss, time 9957ms rtt min/avg/max/mdev = 7.085/28.854/41.265/7.637 ms 
-embb while mmtc floods:  100 packets transmitted, 100 received, 0% packet loss, time 9976ms rtt min/avg/max/mdev = 5.483/7.498/13.238/1.290 ms 

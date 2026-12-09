@@ -1,2 +1,0 @@
-mode=baseline packets=100 interval=0.2s target=MEC 10.0.1.214
-pod-net  100 packets transmitted, 100 received, 0% packet loss, time 20837ms rtt min/avg/max/mdev = 0.046/0.068/0.084/0.005 ms 

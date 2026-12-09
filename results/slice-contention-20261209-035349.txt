@@ -1,5 +1,0 @@
-target MEC 10.0.1.134  load on embb+mmtc: ping -s 1200 -i 0.005 for 25s
-embb   IDLE: 100 packets transmitted, 100 received, 0% packet loss, time 9971ms rtt min/avg/max/mdev = 5.602/7.737/10.794/0.947 ms 
-urllc  IDLE: command terminated with exit code 137 
-mmtc   IDLE: 100 packets transmitted, 100 received, 0% packet loss, time 9963ms rtt min/avg/max/mdev = 5.602/7.594/13.732/1.368 ms 
-urllc  LOADED (embb+mmtc flooding): 100 packets transmitted, 100 received, 0% packet loss, time 9964ms rtt min/avg/max/mdev = 2.909/4.749/7.849/0.832 ms 

@@ -1,0 +1,66 @@
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on ogstun, link-type RAW (Raw IP), snapshot length 262144 bytes
+1796791391.897401 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 1, length 64
+1796791391.897466 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 1, length 64
+1796791392.898729 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 2, length 64
+1796791392.898773 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 2, length 64
+1796791393.900612 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 3, length 64
+1796791393.900655 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 3, length 64
+1796791394.901359 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 4, length 64
+1796791394.901395 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 4, length 64
+1796791395.904540 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 5, length 64
+1796791395.904585 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 5, length 64
+1796791396.905189 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 6, length 64
+1796791396.905225 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 6, length 64
+1796791397.907083 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 7, length 64
+1796791397.907128 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 7, length 64
+1796791398.908621 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 8, length 64
+1796791398.908664 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 8, length 64
+1796791399.910563 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 9, length 64
+1796791399.910608 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 9, length 64
+1796791400.912429 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 10, length 64
+1796791400.912470 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 10, length 64
+1796791401.915309 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 11, length 64
+1796791401.915348 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 11, length 64
+1796791402.915900 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 12, length 64
+1796791402.915942 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 12, length 64
+1796791403.918051 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 13, length 64
+1796791403.918094 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 13, length 64
+1796791404.918566 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 14, length 64
+1796791404.918607 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 14, length 64
+1796791405.920397 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 15, length 64
+1796791405.920439 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 15, length 64
+1796791406.920822 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 16, length 64
+1796791406.920861 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 16, length 64
+1796791407.923462 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 17, length 64
+1796791407.923505 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 17, length 64
+1796791408.925363 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 18, length 64
+1796791408.925405 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 18, length 64
+1796791409.927658 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 19, length 64
+1796791409.927700 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 19, length 64
+1796791410.928098 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 20, length 64
+1796791410.928141 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 20, length 64
+1796791411.928768 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 21, length 64
+1796791411.928810 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 21, length 64
+1796791412.930528 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 22, length 64
+1796791412.930572 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 22, length 64
+1796791413.932942 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 23, length 64
+1796791413.932986 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 23, length 64
+1796791414.933583 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 24, length 64
+1796791414.933623 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 24, length 64
+1796791415.935270 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 25, length 64
+1796791415.935316 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 25, length 64
+1796791416.936043 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 26, length 64
+1796791416.936083 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 26, length 64
+1796791417.938175 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 27, length 64
+1796791417.938221 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 27, length 64
+1796791418.939354 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 28, length 64
+1796791418.939397 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 28, length 64
+1796791419.941553 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 29, length 64
+1796791419.941598 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 29, length 64
+1796791420.944549 IP 10.46.0.22 > 10.0.1.134: ICMP echo request, id 14, seq 30, length 64
+1796791420.944593 IP 10.0.1.134 > 10.46.0.22: ICMP echo reply, id 14, seq 30, length 64
+
+60 packets captured
+60 packets received by filter
+0 packets dropped by kernel

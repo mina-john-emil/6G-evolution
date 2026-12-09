@@ -1,1 +1,0 @@
-mode=oai packets=100 interval=0.2s target=MEC 10.0.1.214
